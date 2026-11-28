@@ -876,7 +876,8 @@ def load_ultrasound_model():
     from huggingface_hub import hf_hub_download
     model_path = hf_hub_download(
         repo_id="MahaHuggy/pcos-insight-models",
-        filename="cnn_model.keras"
+        filename="cnn_model.keras",
+        force_download=True
     )
     return tf.keras.models.load_model(model_path)
 
