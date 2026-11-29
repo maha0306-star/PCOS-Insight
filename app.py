@@ -116,28 +116,43 @@ header[data-testid="stHeader"] [data-testid="stToolbar"] {
     visibility: visible !important;
     opacity: 1 !important;
 }
-/* Make the native mobile hamburger darker, clearer and easy to tap. */
+/* Dark, high-contrast sidebar hamburger/collapse control.
+   Streamlit has used several test IDs for this control across releases. */
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stSidebar"] button[kind="header"] {
-    color: #352044 !important;
-    background: #E3D7F1 !important;
-    border: 1px solid #B9A4D1 !important;
+[data-testid="stSidebar"] button[kind="header"],
+[data-testid="stSidebar"] button[aria-label*="sidebar" i],
+header button[aria-label*="sidebar" i] {
+    color: #FFFFFF !important;
+    background: #352044 !important;
+    border: 1px solid #24142F !important;
     border-radius: 10px !important;
     min-width: 44px !important;
     min-height: 44px !important;
-    box-shadow: 0 2px 7px rgba(53, 32, 68, .16) !important;
-}
-[data-testid="stSidebarCollapsedControl"] button svg,
-[data-testid="stSidebar"] button[kind="header"] svg {
-    stroke: #352044 !important;
-    color: #352044 !important;
     opacity: 1 !important;
-    stroke-width: 2.8px !important;
+    box-shadow: 0 2px 8px rgba(25, 12, 35, .28) !important;
 }
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebar"] button[kind="header"] svg,
+[data-testid="stSidebar"] button[aria-label*="sidebar" i] svg,
+header button[aria-label*="sidebar" i] svg {
+    stroke: #FFFFFF !important;
+    color: #FFFFFF !important;
+    fill: none !important;
+    opacity: 1 !important;
+    stroke-width: 3px !important;
+}
+[data-testid="stSidebarCollapseButton"]:hover,
+[data-testid="stSidebarCollapseButton"] button:hover,
 [data-testid="stSidebarCollapsedControl"] button:hover,
 [data-testid="stSidebar"] button[kind="header"]:hover {
-    background: #D2C1E6 !important;
-    border-color: #8064A8 !important;
+    background: #24142F !important;
+    border-color: #170D20 !important;
 }
 
 /* Prevent a leftover dark band where the header used to be */
@@ -280,6 +295,55 @@ p, li, label, [data-testid="stMarkdownContainer"] {
 [data-testid="stAlert"][kind="success"] p,
 [data-testid="stAlert"][kind="success"] [data-testid="stMarkdownContainer"] {
     color: #24613F !important;
+}
+
+/* One shared hero panel containing both the introduction and image. */
+.st-key-home_hero {
+    background: linear-gradient(112deg, #B69ADD 0%, #C6B0E5 58%, #D4C4EB 100%) !important;
+    border-radius: 20px !important;
+    padding: clamp(22px, 4vw, 42px) !important;
+    overflow: hidden !important;
+}
+.st-key-home_hero [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    gap: clamp(18px, 3vw, 38px) !important;
+}
+.st-key-home_hero .hero-content {
+    min-width: 0;
+}
+.st-key-home_hero [data-testid="stImage"] {
+    width: 100% !important;
+}
+.st-key-home_hero [data-testid="stImage"] img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 390px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 14px !important;
+}
+@media (min-width: 1100px) {
+    .st-key-home_hero { min-height: 350px; display: flex; justify-content: center; }
+}
+@media (max-width: 768px) {
+    .st-key-home_hero {
+        padding: 22px 19px !important;
+        border-radius: 16px !important;
+    }
+    .st-key-home_hero [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        gap: 18px !important;
+    }
+    .st-key-home_hero [data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+    }
+    .st-key-home_hero [data-testid="stImage"] img {
+        max-height: 260px !important;
+        object-fit: cover !important;
+        object-position: center 35% !important;
+    }
 }
 
 /* ---------- Cards and expanders ---------- */
@@ -435,16 +499,27 @@ p, li, label, [data-testid="stMarkdownContainer"] {
         height: 3rem !important;
         min-height: 3rem !important;
     }
-    [data-testid="stSidebarCollapsedControl"] button {
-        color: #352044 !important;
-        background: #E3D7F1 !important;
-        border: 1px solid #B9A4D1 !important;
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] button,
+    [data-testid="stSidebar"] button[kind="header"],
+    header button[aria-label*="sidebar" i] {
+        color: #FFFFFF !important;
+        background: #352044 !important;
+        border: 1px solid #24142F !important;
         min-width: 44px !important;
         min-height: 44px !important;
+        opacity: 1 !important;
     }
-    [data-testid="stSidebarCollapsedControl"] button svg {
-        stroke: #352044 !important;
-        stroke-width: 2.8px !important;
+    [data-testid="stSidebarCollapseButton"] svg,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    [data-testid="stSidebar"] button[kind="header"] svg,
+    header button[aria-label*="sidebar" i] svg {
+        stroke: #FFFFFF !important;
+        color: #FFFFFF !important;
+        stroke-width: 3px !important;
+        opacity: 1 !important;
     }
     .block-container {
         padding-top: .75rem !important;
@@ -1101,33 +1176,35 @@ page = render_navigation()
 # ==================================================
 
 if page == "Home":
-    hero_text, hero_image = st.columns([1.12, 0.88], gap="large",
-                                       vertical_alignment="center")
-    with hero_text:
-        st.markdown("""
-        <div class="hero-panel">
-          <div class="hero-kicker">AI-powered PCOS research</div>
-          <div class="hero-title">A smarter perspective<br>on women's health</div>
-          <div class="hero-copy">
-            Explore PCOS-related clinical biomarkers and ultrasound image
-            patterns through machine learning, deep learning, and explainable AI.
-          </div>
-          <div class="hero-note">
-            Research-focused insights · Multimodal analysis · Explainable results
-          </div>
-        </div>
-        """, unsafe_allow_html=True)
-    with hero_image:
-        hero_path = os.path.join(BASE_DIR, "hero_women.png")
-        if os.path.exists(hero_path):
-            st.image(hero_path, use_container_width=True)
-        else:
+    # Keep the hero copy and hero_women.png together inside one responsive panel.
+    with st.container(key="home_hero"):
+        hero_text, hero_image = st.columns([1.12, 0.88], gap="large",
+                                           vertical_alignment="center")
+        with hero_text:
             st.markdown("""
-            <div class="info-card">
-              <h3>Clinical + Ultrasound Intelligence</h3>
-              <p>Two independent AI analysis pathways for research exploration.</p>
+            <div class="hero-content">
+              <div class="hero-kicker">AI-powered PCOS research</div>
+              <div class="hero-title">A smarter perspective<br>on women's health</div>
+              <div class="hero-copy">
+                Explore PCOS-related clinical biomarkers and ultrasound image
+                patterns through machine learning, deep learning, and explainable AI.
+              </div>
+              <div class="hero-note">
+                Research-focused insights · Multimodal analysis · Explainable results
+              </div>
             </div>
             """, unsafe_allow_html=True)
+        with hero_image:
+            hero_path = os.path.join(BASE_DIR, "hero_women.png")
+            if os.path.exists(hero_path):
+                st.image(hero_path, use_container_width=True)
+            else:
+                st.markdown("""
+                <div class="info-card">
+                  <h3>Clinical + Ultrasound Intelligence</h3>
+                  <p>Two independent AI analysis pathways for research exploration.</p>
+                </div>
+                """, unsafe_allow_html=True)
 
     st.write("")
     st.header("Explore PCOS Insight")
