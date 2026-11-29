@@ -535,17 +535,25 @@ p, li, label, [data-testid="stMarkdownContainer"] {
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        gap: 10px !important;
+        justify-content: flex-start !important;
+        column-gap: 6px !important;
+        gap: 6px !important;
     }
     .st-key-brand_header [data-testid="column"]:first-child {
-        flex: 0 0 58px !important;
-        width: 58px !important;
-        min-width: 58px !important;
+        flex: 0 0 46px !important;
+        width: 46px !important;
+        min-width: 46px !important;
+        max-width: 46px !important;
     }
     .st-key-brand_header [data-testid="column"]:last-child {
-        flex: 1 1 auto !important;
+        flex: 0 1 auto !important;
         width: auto !important;
         min-width: 0 !important;
+        max-width: calc(100% - 52px) !important;
+    }
+    .st-key-brand_header [data-testid="column"]:last-child > div {
+        width: fit-content !important;
+        max-width: 100% !important;
     }
     .st-key-brand_header [data-testid="stImage"] img {
         width: 46px !important;
@@ -1137,7 +1145,7 @@ def render_navigation():
     # Brand header is shared by desktop and mobile layouts.
     logo_path = os.path.join(BASE_DIR, "pcos_insight_logo.png")
     with st.container(key="brand_header"):
-        logo_col, title_col = st.columns([0.14, 0.86], vertical_alignment="center")
+        logo_col, title_col = st.columns([0.08, 0.92], vertical_alignment="center")
         with logo_col:
             if os.path.exists(logo_path):
                 st.image(logo_path, width=46)
