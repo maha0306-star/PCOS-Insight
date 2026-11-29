@@ -366,6 +366,61 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     border-radius: 14px !important;
 }
 
+/* Shared brand header: compact horizontal logo + title on desktop. */
+.st-key-brand_header {
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 0 0 14px 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+.st-key-brand_header .brand-inline-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+.st-key-brand_header .brand-logo-inline {
+    display: block !important;
+    width: 54px !important;
+    height: 54px !important;
+    max-width: 54px !important;
+    max-height: 54px !important;
+    flex: 0 0 54px !important;
+    object-fit: contain !important;
+    margin: 0 !important;
+}
+.st-key-brand_header .brand-inline-text {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+.st-key-brand_header .brand-name {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.1 !important;
+}
+.st-key-brand_header .brand-subtitle {
+    margin: 4px 0 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+    border: 0 !important;
+}
+
 /* ---------- Brand and hero ---------- */
 .brand-row {
     display: flex;
@@ -719,6 +774,9 @@ p, li, label, [data-testid="stMarkdownContainer"] {
 }
 
 /* ---------- Desktop and large-screen refinement ---------- */
+@media (min-width: 769px) {
+    .st-key-brand_header { margin-top: 0 !important; }
+}
 @media (min-width: 1100px) {
     .block-container {
         max-width: 1480px !important;
