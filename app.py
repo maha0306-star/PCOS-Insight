@@ -526,6 +526,32 @@ p, li, label, [data-testid="stMarkdownContainer"] {
         padding-left: 1rem !important;
         padding-right: 1rem !important;
     }
+    /* Keep the logo below the floating hamburger and beside the app name. */
+    .st-key-brand_header {
+        margin-top: 58px !important;
+    }
+    .st-key-brand_header [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+    .st-key-brand_header [data-testid="column"]:first-child {
+        flex: 0 0 58px !important;
+        width: 58px !important;
+        min-width: 58px !important;
+    }
+    .st-key-brand_header [data-testid="column"]:last-child {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    .st-key-brand_header [data-testid="stImage"] img {
+        width: 46px !important;
+        height: 46px !important;
+        object-fit: contain !important;
+    }
     .brand-name { font-size: 22px !important; }
     .hero-panel { min-height: auto !important; }
     [data-testid="stSidebar"] {
@@ -1110,18 +1136,19 @@ def logout_user():
 def render_navigation():
     # Brand header is shared by desktop and mobile layouts.
     logo_path = os.path.join(BASE_DIR, "pcos_insight_logo.png")
-    logo_col, title_col = st.columns([0.09, 0.91], vertical_alignment="center")
-    with logo_col:
-        if os.path.exists(logo_path):
-            st.image(logo_path, width=46)
-        else:
-            st.markdown("### ♀️")
-    with title_col:
-        st.markdown(
-            "<div class='brand-name'>PCOS Insight</div>"
-            "<div class='brand-subtitle'>Women's health research</div>",
-            unsafe_allow_html=True
-        )
+    with st.container(key="brand_header"):
+        logo_col, title_col = st.columns([0.14, 0.86], vertical_alignment="center")
+        with logo_col:
+            if os.path.exists(logo_path):
+                st.image(logo_path, width=46)
+            else:
+                st.markdown("### ♀️")
+        with title_col:
+            st.markdown(
+                "<div class='brand-name'>PCOS Insight</div>"
+                "<div class='brand-subtitle'>Women's health research</div>",
+                unsafe_allow_html=True
+            )
 
     # Desktop account panel; on narrow screens Streamlit turns this into the
     # hamburger-triggered drawer containing account details and page navigation.
