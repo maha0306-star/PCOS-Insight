@@ -922,6 +922,46 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     }
 }
 
+
+/* Final override: plain text navigation links, never radio-style pills. */
+@media (min-width: 769px) {
+    .nav-wrap {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 12px 0 26px !important;
+        box-shadow: none !important;
+    }
+    .nav-wrap [data-testid="stHorizontalBlock"] {
+        align-items: center !important;
+        gap: 0 !important;
+    }
+    .nav-wrap [data-testid="stButton"] > button {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 7px 5px !important;
+        min-height: 0 !important;
+        color: #594B68 !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+    }
+    .nav-wrap [data-testid="stButton"] > button:hover {
+        color: #8B65B3 !important;
+        background: transparent !important;
+        border: 0 !important;
+    }
+    .nav-wrap .nav-pipe {
+        color: #B8A9C7 !important;
+        text-align: center !important;
+        font-size: 15px !important;
+        line-height: 1 !important;
+        padding: 0 2px !important;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -1308,19 +1348,26 @@ def render_navigation():
         if st.button("Log out", key="sidebar_logout", use_container_width=True):
             logout_user()
 
-    # Horizontal top navigation is shown on desktop and moved into the drawer on mobile.
+    # Text-only desktop navigation. Plain text buttons are used instead of
+    # radio/segmented controls, with simple pipe separators between labels.
     st.markdown("<div class='nav-wrap'>", unsafe_allow_html=True)
-    selected = st.radio(
-        "Main navigation",
-        NAV_PAGES,
-        key="main_navigation",
-        horizontal=True,
-        label_visibility="collapsed",
-        on_change=lambda: set_page(st.session_state.main_navigation)
-    )
+    nav_cols = st.columns([1] * (len(NAV_PAGES) * 2 - 1), gap="small")
+    for idx, page_name in enumerate(NAV_PAGES):
+        with nav_cols[idx * 2]:
+            if st.button(
+                page_name,
+                key=f"top_nav_{idx}",
+                type="tertiary",
+                help=f"Go to {page_name}",
+                use_container_width=True
+            ):
+                set_page(page_name)
+                st.rerun()
+        if idx < len(NAV_PAGES) - 1:
+            with nav_cols[idx * 2 + 1]:
+                st.markdown("<div class='nav-pipe'>|</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
-    st.session_state.page = selected
-    return selected
+    return st.session_state.page
 
 
 page = render_navigation()
