@@ -854,6 +854,74 @@ p, li, label, [data-testid="stMarkdownContainer"] {
 
 /* Hide decorative Streamlit chrome; retain app content */
 [data-testid="stDecoration"] { display: none !important; }
+
+/* Professional text-only desktop navigation with subtle pipe separators. */
+@media (min-width: 769px) {
+    .nav-wrap {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 12px 0 26px !important;
+        box-shadow: none !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+        width: 100% !important;
+        background: transparent !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] label {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 7px 13px !important;
+        margin: 0 !important;
+        color: #594B68 !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+    }
+    /* Remove the radio circle while keeping Streamlit's accessible selection. */
+    .st-key-main_navigation [role="radiogroup"] label > div:first-child {
+        display: none !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] label p {
+        color: inherit !important;
+        margin: 0 !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] label:not(:last-child)::after {
+        content: "|" !important;
+        position: absolute !important;
+        right: -2px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: #B8A9C7 !important;
+        font-weight: 400 !important;
+        pointer-events: none !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] label:has(input:checked),
+    .st-key-main_navigation [role="radiogroup"] label:has(input:checked) p {
+        color: #704A9B !important;
+        background: transparent !important;
+        font-weight: 750 !important;
+    }
+    .st-key-main_navigation [role="radiogroup"] label:hover,
+    .st-key-main_navigation [role="radiogroup"] label:hover p {
+        color: #8B65B3 !important;
+        background: transparent !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
