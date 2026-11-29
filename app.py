@@ -116,12 +116,28 @@ header[data-testid="stHeader"] [data-testid="stToolbar"] {
     visibility: visible !important;
     opacity: 1 !important;
 }
-/* Make the native sidebar open/close control visible and easy to tap. */
+/* Make the native mobile hamburger darker, clearer and easy to tap. */
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stSidebar"] button[kind="header"] {
-    color: #604582 !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
+    color: #352044 !important;
+    background: #E3D7F1 !important;
+    border: 1px solid #B9A4D1 !important;
+    border-radius: 10px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    box-shadow: 0 2px 7px rgba(53, 32, 68, .16) !important;
+}
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebar"] button[kind="header"] svg {
+    stroke: #352044 !important;
+    color: #352044 !important;
+    opacity: 1 !important;
+    stroke-width: 2.8px !important;
+}
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebar"] button[kind="header"]:hover {
+    background: #D2C1E6 !important;
+    border-color: #8064A8 !important;
 }
 
 /* Prevent a leftover dark band where the header used to be */
@@ -208,6 +224,62 @@ p, li, label, [data-testid="stMarkdownContainer"] {
 .stButton > button:focus,
 .stFormSubmitButton > button:focus {
     box-shadow: 0 0 0 3px rgba(128,100,168,.22) !important;
+}
+
+/* ---------- Clear, box-free status and warning messages ---------- */
+[data-testid="stAlert"] {
+    background: transparent !important;
+    border: 0 !important;
+    border-left: 3px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: .35rem 0 .35rem .8rem !important;
+    margin: .55rem 0 !important;
+}
+[data-testid="stAlert"] > div {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+    color: #40334F !important;
+    font-weight: 550 !important;
+    line-height: 1.55 !important;
+}
+[data-testid="stAlert"] svg {
+    opacity: 1 !important;
+}
+/* Informational notes: deep lavender text and a subtle accent. */
+[data-testid="stAlert"][kind="info"] {
+    border-left-color: #8064A8 !important;
+}
+[data-testid="stAlert"][kind="info"] p,
+[data-testid="stAlert"][kind="info"] [data-testid="stMarkdownContainer"] {
+    color: #49335F !important;
+}
+/* Warnings: dark amber text, without a filled warning panel. */
+[data-testid="stAlert"][kind="warning"] {
+    border-left-color: #B7791F !important;
+}
+[data-testid="stAlert"][kind="warning"] p,
+[data-testid="stAlert"][kind="warning"] [data-testid="stMarkdownContainer"] {
+    color: #754B0E !important;
+}
+/* Errors: accessible dark red text. */
+[data-testid="stAlert"][kind="error"] {
+    border-left-color: #B43C4B !important;
+}
+[data-testid="stAlert"][kind="error"] p,
+[data-testid="stAlert"][kind="error"] [data-testid="stMarkdownContainer"] {
+    color: #8E2635 !important;
+}
+/* Success messages: readable dark green text. */
+[data-testid="stAlert"][kind="success"] {
+    border-left-color: #38845A !important;
+}
+[data-testid="stAlert"][kind="success"] p,
+[data-testid="stAlert"][kind="success"] [data-testid="stMarkdownContainer"] {
+    color: #24613F !important;
 }
 
 /* ---------- Cards and expanders ---------- */
@@ -362,6 +434,17 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     header[data-testid="stHeader"] {
         height: 3rem !important;
         min-height: 3rem !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] button {
+        color: #352044 !important;
+        background: #E3D7F1 !important;
+        border: 1px solid #B9A4D1 !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] button svg {
+        stroke: #352044 !important;
+        stroke-width: 2.8px !important;
     }
     .block-container {
         padding-top: .75rem !important;
