@@ -6,7 +6,7 @@ import streamlit as st
 import xgboost as xgb
 import tensorflow as tf
 
-from PIL import Image
+from PIL import Image, ImageOps
 from tensorflow.keras.applications.resnet50 import preprocess_input
 from groq import Groq
 from supabase import create_client
@@ -48,6 +48,32 @@ CLASSES = [
 ]
 
 CNN_CLASSES = ["Normal", "PCO", "Dominant_Follicle"]
+
+
+def preprocess_ultrasound_image(image):
+    """Match the ultrasound CNN notebook preprocessing pipeline."""
+    # 1. Convert to grayscale.
+    image = image.convert("L")
+
+    # 2. Centre-crop to a square so the aspect ratio matches training.
+    width, height = image.size
+    min_side = min(width, height)
+    left = (width - min_side) // 2
+    top = (height - min_side) // 2
+    image = image.crop((left, top, left + min_side, top + min_side))
+
+    # 3. Resize to the CNN input size using bicubic interpolation.
+    image = image.resize((224, 224), Image.Resampling.BICUBIC)
+
+    # 4. Apply the same intensity equalization used during training.
+    image = ImageOps.equalize(image)
+
+    # 5. Convert to RGB float32 and apply ResNet50 preprocessing.
+    image_array = np.asarray(image.convert("RGB"), dtype=np.float32)
+    image_array = np.expand_dims(image_array, axis=0)
+    image_array = preprocess_input(image_array.copy())
+    return image_array
+
 
 CLINICAL_MODEL_PATH = os.path.join(BASE_DIR, "xgboost_model.json")
 
@@ -876,8 +902,7 @@ def load_ultrasound_model():
     from huggingface_hub import hf_hub_download
     model_path = hf_hub_download(
         repo_id="MahaHuggy/pcos-insight-models",
-        filename="cnn_model.keras",
-        force_download=True
+        filename="cnn_model.keras"
     )
     return tf.keras.models.load_model(model_path)
 
@@ -1345,26 +1370,22 @@ elif page == "Ultrasound Analysis":
 
     if uploaded_file is not None:
         image = Image.open(uploaded_file).convert("L")
-        st.image(
-            image,
-            caption="Uploaded Ultrasound Image",
-            use_container_width=True
-        )
+
+        # Keep the preview compact and centred without changing the image
+        # used by the model for inference.
+        preview_left, preview_center, preview_right = st.columns([1, 2, 1])
+        with preview_center:
+            st.image(
+                image,
+                caption="Uploaded Ultrasound Image",
+                width=420
+            )
 
         if st.button("Analyze Ultrasound", use_container_width=True):
             try:
                 with st.spinner("Analyzing ultrasound image..."):
                     model = load_ultrasound_model()
-                    resized_image = image.resize(
-                        (224, 224),
-                        Image.Resampling.BICUBIC
-                    )
-                    image_array = np.array(
-                        resized_image.convert("RGB"),
-                        dtype=np.float32
-                    )
-                    image_array = np.expand_dims(image_array, axis=0)
-                    image_array = preprocess_input(image_array)
+                    image_array = preprocess_ultrasound_image(image)
 
                     class_probabilities = np.asarray(
                         model.predict(image_array, verbose=0)[0],
