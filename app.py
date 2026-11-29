@@ -1,4 +1,5 @@
 import os
+import base64
 
 import numpy as np
 import pandas as pd
@@ -530,35 +531,28 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     .st-key-brand_header {
         margin-top: 58px !important;
     }
-    .st-key-brand_header [data-testid="stHorizontalBlock"] {
+    .st-key-brand_header .brand-inline-row {
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        column-gap: 6px !important;
-        gap: 6px !important;
-    }
-    .st-key-brand_header [data-testid="column"]:first-child {
-        flex: 0 0 46px !important;
-        width: 46px !important;
-        min-width: 46px !important;
-        max-width: 46px !important;
-    }
-    .st-key-brand_header [data-testid="column"]:last-child {
-        flex: 0 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: calc(100% - 52px) !important;
-    }
-    .st-key-brand_header [data-testid="column"]:last-child > div {
+        gap: 8px !important;
         width: fit-content !important;
         max-width: 100% !important;
     }
-    .st-key-brand_header [data-testid="stImage"] img {
-        width: 46px !important;
-        height: 46px !important;
+    .st-key-brand_header .brand-logo-inline {
+        width: 48px !important;
+        height: 48px !important;
         object-fit: contain !important;
+        flex: 0 0 48px !important;
+        display: block !important;
+    }
+    .st-key-brand_header .brand-inline-text {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        min-width: 0 !important;
+        margin: 0 !important;
     }
     .brand-name { font-size: 22px !important; }
     .hero-panel { min-height: auto !important; }
@@ -1145,18 +1139,18 @@ def render_navigation():
     # Brand header is shared by desktop and mobile layouts.
     logo_path = os.path.join(BASE_DIR, "pcos_insight_logo.png")
     with st.container(key="brand_header"):
-        logo_col, title_col = st.columns([0.08, 0.92], vertical_alignment="center")
-        with logo_col:
-            if os.path.exists(logo_path):
-                st.image(logo_path, width=46)
-            else:
-                st.markdown("### ♀️")
-        with title_col:
-            st.markdown(
-                "<div class='brand-name'>PCOS Insight</div>"
-                "<div class='brand-subtitle'>Women's health research</div>",
-                unsafe_allow_html=True
-            )
+        if os.path.exists(logo_path):
+            with open(logo_path, "rb") as logo_file:
+                logo_b64 = base64.b64encode(logo_file.read()).decode("utf-8")
+            logo_html = f"<img src='data:image/png;base64,{logo_b64}' class='brand-logo-inline'/>"
+        else:
+            logo_html = "<span class='brand-logo-inline fallback-logo'>♀️</span>"
+        st.markdown(
+            f"<div class='brand-inline-row'>{logo_html}"
+            "<div class='brand-inline-text'><div class='brand-name'>PCOS Insight</div>"
+            "<div class='brand-subtitle'>Women's health research</div></div></div>",
+            unsafe_allow_html=True
+        )
 
     # Desktop account panel; on narrow screens Streamlit turns this into the
     # hamburger-triggered drawer containing account details and page navigation.
