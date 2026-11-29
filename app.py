@@ -904,7 +904,7 @@ def load_ultrasound_model():
         repo_id="MahaHuggy/pcos-insight-models",
         filename="cnn_model.keras"
     )
-    return tf.keras.models.load_model(model_path)
+    return tf.keras.models.load_model(model_path, compile=False)
 
 
 # ==================================================
@@ -1387,18 +1387,41 @@ elif page == "Ultrasound Analysis":
                     model = load_ultrasound_model()
                     image_array = preprocess_ultrasound_image(image)
 
-                    class_probabilities = np.asarray(
-                        model.predict(image_array, verbose=0)[0],
-                        dtype=float
-                    )
+                    raw_output = model.predict(image_array, verbose=0)
+
+                    # Support Keras models that return either one tensor,
+                    # a list/tuple of output tensors, or a dictionary.
+                    if isinstance(raw_output, dict):
+                        output_values = list(raw_output.values())
+                    elif isinstance(raw_output, (list, tuple)):
+                        output_values = list(raw_output)
+                    else:
+                        output_values = [raw_output]
+
+                    # Flatten each output head and combine its values.
+                    class_probabilities = np.concatenate([
+                        np.asarray(value, dtype=float).reshape(-1)
+                        for value in output_values
+                    ])
 
                     if class_probabilities.size != len(CNN_CLASSES):
                         raise ValueError(
-                            "The CNN returned "
-                            f"{class_probabilities.size} outputs, but "
-                            f"{len(CNN_CLASSES)} classes are configured. "
-                            "Please verify the model and class order."
+                            "The CNN model produced "
+                            f"{class_probabilities.size} values (model output "
+                            f"shape: {model.output_shape}), but this app expects "
+                            f"{len(CNN_CLASSES)} class scores for "
+                            f"{CNN_CLASSES}. Please ensure the downloaded "
+                            "cnn_model.keras is the 3-class model."
                         )
+
+                    # If the model returns logits, convert them to probabilities.
+                    if (np.any(class_probabilities < 0) or
+                            np.any(class_probabilities > 1) or
+                            not np.isclose(class_probabilities.sum(), 1.0,
+                                          atol=1e-3)):
+                        shifted = class_probabilities - np.max(class_probabilities)
+                        exp_values = np.exp(shifted)
+                        class_probabilities = exp_values / exp_values.sum()
 
                     predicted_index = int(np.argmax(class_probabilities))
                     prediction = CNN_CLASSES[predicted_index]
