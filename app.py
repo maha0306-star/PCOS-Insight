@@ -923,7 +923,7 @@ p, li, label, [data-testid="stMarkdownContainer"] {
 }
 
 
-/* Refined desktop navigation: balanced spacing and readable text-only hover. */
+/* Final override: plain text navigation links, never radio-style pills. */
 @media (min-width: 769px) {
     .nav-wrap {
         background: transparent !important;
@@ -934,60 +934,32 @@ p, li, label, [data-testid="stMarkdownContainer"] {
         box-shadow: none !important;
     }
     .nav-wrap [data-testid="stHorizontalBlock"] {
-        display: flex !important;
         align-items: center !important;
-        justify-content: flex-start !important;
         gap: 0 !important;
     }
-    .nav-wrap [data-testid="column"] {
-        min-width: 0 !important;
-    }
-    .nav-wrap [data-testid="stButton"] {
-        width: max-content !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button,
-    .nav-wrap [data-testid="stButton"] > button:focus,
-    .nav-wrap [data-testid="stButton"] > button:focus-visible,
-    .nav-wrap [data-testid="stButton"] > button:active {
-        width: auto !important;
-        min-width: 0 !important;
-        min-height: 38px !important;
-        height: 38px !important;
-        padding: 6px 10px !important;
-        margin: 0 !important;
-        border: 0 !important;
-        outline: none !important;
-        box-shadow: none !important;
-        border-radius: 6px !important;
+    .nav-wrap [data-testid="stButton"] > button {
         background: transparent !important;
-        color: #493653 !important;
-        font-family: inherit !important;
-        font-size: 15px !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 7px 5px !important;
+        min-height: 0 !important;
+        color: #594B68 !important;
+        font-size: 14px !important;
         font-weight: 600 !important;
-        line-height: 1.2 !important;
         white-space: nowrap !important;
-        transition: color .15s ease !important;
     }
     .nav-wrap [data-testid="stButton"] > button:hover {
-        color: #7650A2 !important;
+        color: #8B65B3 !important;
         background: transparent !important;
         border: 0 !important;
-        box-shadow: none !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button p {
-        color: inherit !important;
-        font-size: inherit !important;
-        font-weight: inherit !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
     }
     .nav-wrap .nav-pipe {
-        color: #B9A9C9 !important;
+        color: #B8A9C7 !important;
         text-align: center !important;
-        font-size: 16px !important;
-        line-height: 38px !important;
-        padding: 0 !important;
-        font-weight: 400 !important;
+        font-size: 15px !important;
+        line-height: 1 !important;
+        padding: 0 2px !important;
     }
 }
 </style>
@@ -1379,25 +1351,15 @@ def render_navigation():
     # Text-only desktop navigation. Plain text buttons are used instead of
     # radio/segmented controls, with simple pipe separators between labels.
     st.markdown("<div class='nav-wrap'>", unsafe_allow_html=True)
-    nav_widths = []
-    for idx, page_name in enumerate(NAV_PAGES):
-        nav_widths.append({
-            "Home": 1.0,
-            "Clinical Analysis": 1.75,
-            "Ultrasound Analysis": 1.95,
-            "About Us": 1.0,
-            "Contact Us": 1.0
-        }.get(page_name, 1.3))
-        if idx < len(NAV_PAGES) - 1:
-            nav_widths.append(0.12)
-    nav_cols = st.columns(nav_widths, gap="small")
+    nav_cols = st.columns([1] * (len(NAV_PAGES) * 2 - 1), gap="small")
     for idx, page_name in enumerate(NAV_PAGES):
         with nav_cols[idx * 2]:
             if st.button(
                 page_name,
                 key=f"top_nav_{idx}",
                 type="tertiary",
-                help=f"Go to {page_name}"
+                help=f"Go to {page_name}",
+                use_container_width=True
             ):
                 set_page(page_name)
                 st.rerun()
