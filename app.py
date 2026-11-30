@@ -505,92 +505,76 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     color: #766783;
 }
 
-/* ---------- Navigation ---------- */
-.nav-wrap {
-    background: rgba(255,255,255,.72);
-    border: 1px solid #E5D9F3;
-    border-radius: 16px;
-    padding: 12px 20px 4px;
-    margin: 8px 0 26px;
-    box-shadow: 0 5px 18px rgba(83, 59, 112, .055);
+/* ---------- Text-only lavender navigation ---------- */
+.st-key-main_navigation {
+    background: rgba(255,255,255,.78) !important;
+    border: 1px solid #E5D9F3 !important;
+    border-radius: 15px !important;
+    padding: 10px 12px !important;
+    margin: 10px 0 26px !important;
+    box-shadow: 0 5px 18px rgba(83, 59, 112, .06) !important;
 }
-.st-key-main_navigation [role="radiogroup"] {
-    display: flex;
-    flex-wrap: wrap !important;
+.st-key-main_navigation [data-testid="stHorizontalBlock"] {
     gap: 10px !important;
-    align-items: center;
-    justify-content: center !important;
-    width: 100%;
+    align-items: center !important;
 }
-.st-key-main_navigation [role="radiogroup"] label {
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 9px !important;
-    padding: 9px 17px !important;
-    color: #493B5D !important;
-    font-size: 14px !important;
+.st-key-main_navigation .stButton > button {
+    min-height: 42px !important;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    border: 1px solid #DCCCEB !important;
+    background: #F7F3FC !important;
+    color: #59436F !important;
+    font-size: 13px !important;
     font-weight: 650 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
 }
-.st-key-main_navigation [role="radiogroup"] label:has(input:checked) {
-    background: #8060B2 !important;
+.st-key-main_navigation .stButton > button:hover {
+    background: #EDE4F7 !important;
+    border-color: #BDA6D8 !important;
+    color: #4B3267 !important;
+}
+.st-key-main_navigation .stButton > button[kind="primary"] {
+    background: #8064A8 !important;
+    border-color: #8064A8 !important;
     color: #FFFFFF !important;
 }
-.st-key-main_navigation [role="radiogroup"] label:has(input:checked) p {
+.st-key-main_navigation .stButton > button[kind="primary"]:hover {
+    background: #674B91 !important;
+    border-color: #674B91 !important;
     color: #FFFFFF !important;
 }
-
-/*
-   Responsive dashboard navigation:
-   - Desktop: account/branding sidebar + horizontal top navigation.
-   - Mobile/tablet: top navigation becomes a hamburger-triggered Streamlit drawer;
-     the drawer contains branding, signed-in email, quote, page links and logout.
-*/
-@media (min-width: 769px) {
-    [data-testid="stSidebar"] [data-testid="stRadio"] { display: none !important; }
-    .nav-wrap { display: block !important; }
+[data-testid="stSidebar"] .stButton > button {
+    text-align: left !important;
+    border-radius: 9px !important;
+    min-height: 42px !important;
+}
+@media (max-width: 900px) {
+    .st-key-main_navigation [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+    }
+    .st-key-main_navigation [data-testid="column"] {
+        min-width: 135px !important;
+        flex: 1 1 135px !important;
+    }
 }
 @media (max-width: 768px) {
-    .nav-wrap { display: none !important; }
+    .st-key-main_navigation { display: none !important; }
     header[data-testid="stHeader"] {
         height: 3rem !important;
         min-height: 3rem !important;
-    }
-    [data-testid="stSidebarCollapseButton"],
-    [data-testid="stSidebarCollapseButton"] button,
-    [data-testid="stSidebarCollapsedControl"],
-    [data-testid="stSidebarCollapsedControl"] button,
-    [data-testid="stSidebar"] button[kind="header"],
-    header button[aria-label*="sidebar" i] {
-        color: #FFFFFF !important;
-        background: #352044 !important;
-        border: 1px solid #24142F !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stSidebarCollapseButton"] svg,
-    [data-testid="stSidebarCollapsedControl"] svg,
-    [data-testid="stSidebar"] button[kind="header"] svg,
-    header button[aria-label*="sidebar" i] svg {
-        stroke: #FFFFFF !important;
-        color: #FFFFFF !important;
-        stroke-width: 3px !important;
-        opacity: 1 !important;
     }
     .block-container {
         padding-top: .75rem !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
     }
-    /* Keep the logo below the floating hamburger and beside the app name. */
-    .st-key-brand_header {
-        margin-top: 58px !important;
-    }
+    .st-key-brand_header { margin-top: 58px !important; }
     .st-key-brand_header .brand-inline-row {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
-        justify-content: flex-start !important;
         gap: 8px !important;
         width: fit-content !important;
         max-width: 100% !important;
@@ -598,34 +582,24 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     .st-key-brand_header .brand-logo-inline {
         width: 48px !important;
         height: 48px !important;
-        object-fit: contain !important;
         flex: 0 0 48px !important;
-        display: block !important;
     }
     .st-key-brand_header .brand-inline-text {
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
         min-width: 0 !important;
-        margin: 0 !important;
     }
     .brand-name { font-size: 22px !important; }
-    .hero-panel { min-height: auto !important; }
     [data-testid="stSidebar"] {
         min-width: min(84vw, 340px) !important;
         max-width: min(84vw, 340px) !important;
         background: #EAE2F7 !important;
     }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        min-height: 42px !important;
-        display: flex !important;
-        align-items: center !important;
-    }
     [data-testid="stSidebar"] .stButton > button {
-        min-height: 46px !important;
+        min-height: 44px !important;
     }
 }
-
 /* ---------- Result headings and footer ---------- */
 .prediction-title {
     font-size: clamp(20px, 3vw, 25px);
@@ -819,14 +793,6 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     .info-card { min-height: unset; padding: 18px; }
     .stat-card { min-height: 105px; padding: 15px 10px; }
     .stat-number { font-size: 27px; }
-    .st-key-main_navigation [role="radiogroup"] {
-        gap: 2px !important;
-        justify-content: flex-start !important;
-    }
-    .st-key-main_navigation [role="radiogroup"] label {
-        padding: 6px 7px !important;
-        font-size: 12px !important;
-    }
     [data-testid="stImage"] img {
         max-width: 100% !important;
         height: auto !important;
@@ -846,10 +812,6 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     .brand-name { font-size: 19px; }
     .hero-title { font-size: 27px; }
     .hero-kicker { font-size: 10px; letter-spacing: 1.4px; }
-    .st-key-main_navigation [role="radiogroup"] label {
-        padding: 5px 6px !important;
-        font-size: 11px !important;
-    }
 }
 
 /* Hide decorative Streamlit chrome; retain app content */
@@ -1262,7 +1224,7 @@ def logout_user():
 
 
 def render_navigation():
-    # Brand header is shared by desktop and mobile layouts.
+    # Compact brand header shared by desktop and mobile.
     logo_path = os.path.join(BASE_DIR, "pcos_insight_logo.png")
     with st.container(key="brand_header"):
         if os.path.exists(logo_path):
@@ -1278,8 +1240,8 @@ def render_navigation():
             unsafe_allow_html=True
         )
 
-    # Desktop account panel; on narrow screens Streamlit turns this into the
-    # hamburger-triggered drawer containing account details and page navigation.
+    # Desktop keeps account details in the sidebar. On mobile, this sidebar
+    # becomes the hamburger drawer and contains the same text-only page links.
     with st.sidebar:
         if os.path.exists(logo_path):
             st.image(logo_path, width=76)
@@ -1297,30 +1259,35 @@ def render_navigation():
             unsafe_allow_html=True
         )
         st.markdown(" ")
-        st.radio(
-            "Dashboard navigation",
-            NAV_PAGES,
-            key="mobile_navigation",
-            label_visibility="collapsed",
-            on_change=lambda: set_page(st.session_state.mobile_navigation)
-        )
+        st.markdown("**Navigate**")
+        for nav_page in NAV_PAGES:
+            st.button(
+                nav_page,
+                key=f"sidebar_nav_{NAV_PAGES.index(nav_page)}",
+                use_container_width=True,
+                type="primary" if st.session_state.page == nav_page else "secondary",
+                on_click=set_page,
+                args=(nav_page,)
+            )
         st.divider()
         if st.button("Log out", key="sidebar_logout", use_container_width=True):
             logout_user()
 
-    # Horizontal top navigation is shown on desktop and moved into the drawer on mobile.
-    st.markdown("<div class='nav-wrap'>", unsafe_allow_html=True)
-    selected = st.radio(
-        "Main navigation",
-        NAV_PAGES,
-        key="main_navigation",
-        horizontal=True,
-        label_visibility="collapsed",
-        on_change=lambda: set_page(st.session_state.main_navigation)
-    )
-    st.markdown("</div>", unsafe_allow_html=True)
-    st.session_state.page = selected
-    return selected
+    # Desktop navigation: simple page names inside one neat lavender strip.
+    with st.container(key="main_navigation"):
+        nav_cols = st.columns(len(NAV_PAGES), gap="small")
+        for index, (col, nav_page) in enumerate(zip(nav_cols, NAV_PAGES)):
+            with col:
+                st.button(
+                    nav_page,
+                    key=f"desktop_nav_{index}",
+                    use_container_width=True,
+                    type="primary" if st.session_state.page == nav_page else "secondary",
+                    on_click=set_page,
+                    args=(nav_page,)
+                )
+
+    return st.session_state.page
 
 
 page = render_navigation()
