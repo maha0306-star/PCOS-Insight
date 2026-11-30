@@ -990,94 +990,6 @@ p, li, label, [data-testid="stMarkdownContainer"] {
         font-weight: 400 !important;
     }
 }
-
-
-/* Final navigation overrides: compact, consistent and touch-friendly. */
-@media (min-width: 769px) {
-    .nav-wrap {
-        width: 100% !important;
-        max-width: 980px !important;
-        margin: 10px 0 24px !important;
-        padding: 0 !important;
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-    }
-    .nav-wrap [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        gap: clamp(4px, 0.8vw, 12px) !important;
-        width: 100% !important;
-    }
-    .nav-wrap [data-testid="column"] {
-        min-width: 0 !important;
-    }
-    .nav-wrap [data-testid="stButton"] {
-        width: 100% !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button,
-    .nav-wrap [data-testid="stButton"] > button:hover,
-    .nav-wrap [data-testid="stButton"] > button:focus,
-    .nav-wrap [data-testid="stButton"] > button:focus-visible,
-    .nav-wrap [data-testid="stButton"] > button:active {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 42px !important;
-        height: auto !important;
-        padding: 8px 6px !important;
-        margin: 0 !important;
-        background: transparent !important;
-        color: #493653 !important;
-        border: 0 !important;
-        border-radius: 8px !important;
-        outline: none !important;
-        box-shadow: none !important;
-        font-size: clamp(12px, 1.05vw, 15px) !important;
-        font-weight: 600 !important;
-        line-height: 1.25 !important;
-        white-space: nowrap !important;
-        transition: color .16s ease, background-color .16s ease !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button:hover {
-        color: #7650A2 !important;
-        background: rgba(128, 100, 168, .07) !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button:focus-visible {
-        outline: 2px solid rgba(128, 100, 168, .35) !important;
-        outline-offset: 2px !important;
-    }
-    .nav-wrap [data-testid="stButton"] > button p {
-        color: inherit !important;
-        font-size: inherit !important;
-        font-weight: inherit !important;
-        line-height: inherit !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
-    }
-}
-
-/* On phones and narrow tablets, use the sidebar drawer rather than squeezing
-   five links into a tiny row. Keep each drawer link easy to tap. */
-@media (max-width: 768px) {
-    .nav-wrap { display: none !important; }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        min-height: 46px !important;
-        padding: 8px 12px !important;
-        border-radius: 9px !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background: rgba(128, 100, 168, .10) !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label p {
-        font-size: 14px !important;
-        font-weight: 600 !important;
-    }
-}
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -1464,19 +1376,34 @@ def render_navigation():
         if st.button("Log out", key="sidebar_logout", use_container_width=True):
             logout_user()
 
-    # Compact desktop navigation. The columns are sized in proportion to the
-    # label lengths, with no extra separator columns creating large empty gaps.
+    # Text-only desktop navigation. Plain text buttons are used instead of
+    # radio/segmented controls, with simple pipe separators between labels.
     st.markdown("<div class='nav-wrap'>", unsafe_allow_html=True)
-    nav_cols = st.columns([0.82, 1.38, 1.58, 0.88, 0.98], gap="small")
+    nav_widths = []
     for idx, page_name in enumerate(NAV_PAGES):
-        with nav_cols[idx]:
+        nav_widths.append({
+            "Home": 1.0,
+            "Clinical Analysis": 1.75,
+            "Ultrasound Analysis": 1.95,
+            "About Us": 1.0,
+            "Contact Us": 1.0
+        }.get(page_name, 1.3))
+        if idx < len(NAV_PAGES) - 1:
+            nav_widths.append(0.12)
+    nav_cols = st.columns(nav_widths, gap="small")
+    for idx, page_name in enumerate(NAV_PAGES):
+        with nav_cols[idx * 2]:
             if st.button(
                 page_name,
                 key=f"top_nav_{idx}",
-                type="tertiary"
+                type="tertiary",
+                help=f"Go to {page_name}"
             ):
                 set_page(page_name)
                 st.rerun()
+        if idx < len(NAV_PAGES) - 1:
+            with nav_cols[idx * 2 + 1]:
+                st.markdown("<div class='nav-pipe'>|</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
     return st.session_state.page
 
