@@ -1078,85 +1078,6 @@ p, li, label, [data-testid="stMarkdownContainer"] {
     }
 }
 
-
-/* Final neutral surface and clean navigation: no lavender navigation box. */
-.stApp,
-[data-testid="stAppViewContainer"] {
-    background: #FFFFFF !important;
-}
-[data-testid="stSidebar"] {
-    background: #FFFFFF !important;
-}
-.st-key-nav_wrap {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 8px 0 28px !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-}
-.st-key-nav_wrap [data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: clamp(2px, 1vw, 14px) !important;
-    width: 100% !important;
-}
-.st-key-nav_wrap [data-testid="column"] { min-width: 0 !important; }
-.st-key-nav_wrap [data-testid="stButton"] { width: 100% !important; }
-.st-key-nav_wrap [data-testid="stButton"] > button,
-.st-key-nav_wrap [data-testid="stButton"] > button:hover,
-.st-key-nav_wrap [data-testid="stButton"] > button:focus,
-.st-key-nav_wrap [data-testid="stButton"] > button:focus-visible,
-.st-key-nav_wrap [data-testid="stButton"] > button:active {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 42px !important;
-    height: auto !important;
-    padding: 8px 5px !important;
-    margin: 0 !important;
-    background: transparent !important;
-    color: #30243D !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
-    font-size: clamp(12px, 1vw, 15px) !important;
-    font-weight: 600 !important;
-    line-height: 1.25 !important;
-    white-space: normal !important;
-    transition: color .15s ease !important;
-}
-.st-key-nav_wrap [data-testid="stButton"] > button:hover { color: #7650A2 !important; }
-.st-key-nav_wrap [data-testid="stButton"] > button:focus-visible {
-    outline: 2px solid #A58BC4 !important;
-    outline-offset: 2px !important;
-}
-.st-key-nav_wrap [data-testid="stButton"] > button p {
-    color: inherit !important;
-    font-size: inherit !important;
-    font-weight: inherit !important;
-    line-height: inherit !important;
-    margin: 0 !important;
-    white-space: normal !important;
-}
-@media (max-width: 768px) {
-    .st-key-nav_wrap { display: none !important; }
-    .stApp, [data-testid="stAppViewContainer"] { background: #FFFFFF !important; }
-    [data-testid="stSidebar"] { background: #FFFFFF !important; }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        min-height: 46px !important;
-        padding: 9px 12px !important;
-        border-radius: 7px !important;
-        background: transparent !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background: #F7F4FA !important;
-    }
-}
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -1543,20 +1464,20 @@ def render_navigation():
         if st.button("Log out", key="sidebar_logout", use_container_width=True):
             logout_user()
 
-    # Clean desktop navigation with no coloured background container.
-    with st.container(key="nav_wrap"):
-        nav_cols = st.columns([1, 1.65, 1.8, 1, 1], gap="small")
-        for idx, page_name in enumerate(NAV_PAGES):
-            with nav_cols[idx]:
-                if st.button(
-                    page_name,
-                    key=f"top_nav_{idx}",
-                    type="tertiary",
-                    help=None,
-                    use_container_width=True
-                ):
-                    set_page(page_name)
-                    st.rerun()
+    # Compact desktop navigation. The columns are sized in proportion to the
+    # label lengths, with no extra separator columns creating large empty gaps.
+    st.markdown("<div class='nav-wrap'>", unsafe_allow_html=True)
+    nav_cols = st.columns([0.82, 1.38, 1.58, 0.88, 0.98], gap="small")
+    for idx, page_name in enumerate(NAV_PAGES):
+        with nav_cols[idx]:
+            if st.button(
+                page_name,
+                key=f"top_nav_{idx}",
+                type="tertiary"
+            ):
+                set_page(page_name)
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
     return st.session_state.page
 
 
