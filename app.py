@@ -1079,18 +1079,19 @@ def show_auth_page():
                             else:
                                 st.error("Login failed. Please check your details.")
                         except Exception as exc:
-                            message = str(exc).lower()
-                            if "email not confirmed" in message:
-                                st.error(
-                                    "Please verify your email using the confirmation "
-                                    "link sent to your inbox."
-                                )
-                            elif "invalid login credentials" in message:
-                                st.error("Incorrect email or password.")
-                            else:
-                                st.error(
-                                    "Unable to log in. Please check your details and try again."
-                                )
+                            # TEMPORARY LOGIN DEBUGGING:
+                            # Show the real Supabase error so the cause can be identified.
+                            # Remove this detailed display after fixing the issue.
+                            error_type = type(exc).__name__
+                            error_message = str(exc)
+
+                            print(
+                                f"SUPABASE LOGIN ERROR: {error_type}: {error_message}"
+                            )
+
+                            st.error(
+                                f"Login error ({error_type}): {error_message}"
+                            )
 
                 st.caption("New to PCOS Insight?")
                 if st.button("Create Account", use_container_width=True, key="go_to_signup"):
