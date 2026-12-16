@@ -10,7 +10,7 @@ import tensorflow as tf
 from PIL import Image, ImageOps
 from tensorflow.keras.applications.resnet50 import preprocess_input
 from groq import Groq
-from supabase import create_client
+import requests
 
 
 # ==================================================
@@ -979,25 +979,87 @@ Keep the response clear and concise.
 
 
 # ==================================================
-# SUPABASE AUTHENTICATION
+# FIREBASE AUTHENTICATION
 # ==================================================
 
-def get_supabase_client():
+FIREBASE_AUTH_BASE_URL = "https://identitytoolkit.googleapis.com/v1"
+FIREBASE_SECURE_TOKEN_URL = "https://securetoken.googleapis.com/v1"
+
+
+def get_firebase_api_key():
+    """Read the Firebase Web API key from Streamlit secrets."""
     try:
-        return create_client(
-            st.secrets["SUPABASE_URL"],
-            st.secrets["SUPABASE_ANON_KEY"]
-        )
+        return st.secrets["FIREBASE_API_KEY"]
     except Exception:
-        return None
+        return os.environ.get("FIREBASE_API_KEY")
+
+
+def firebase_auth_request(endpoint, payload):
+    """Send an email/password request to Firebase Authentication."""
+    api_key = get_firebase_api_key()
+    if not api_key:
+        raise RuntimeError(
+            "Firebase is not configured. Add FIREBASE_API_KEY to "
+            "Streamlit Cloud Secrets."
+        )
+
+    response = requests.post(
+        f"{FIREBASE_AUTH_BASE_URL}/{endpoint}?key={api_key}",
+        json=payload,
+        timeout=20
+    )
+
+    try:
+        result = response.json()
+    except ValueError:
+        result = {}
+
+    if not response.ok:
+        error_message = (
+            result.get("error", {}).get("message", "Authentication request failed.")
+        )
+        raise ValueError(error_message)
+
+    return result
+
+
+def firebase_sign_up(email, password):
+    return firebase_auth_request(
+        "accounts:signUp",
+        {
+            "email": email,
+            "password": password,
+            "returnSecureToken": True
+        }
+    )
+
+
+def firebase_sign_in(email, password):
+    return firebase_auth_request(
+        "accounts:signInWithPassword",
+        {
+            "email": email,
+            "password": password,
+            "returnSecureToken": True
+        }
+    )
+
+
+def firebase_send_password_reset(email):
+    return firebase_auth_request(
+        "accounts:sendOobCode",
+        {
+            "requestType": "PASSWORD_RESET",
+            "email": email
+        }
+    )
 
 
 def show_auth_page():
-    supabase = get_supabase_client()
-    if supabase is None:
+    if not get_firebase_api_key():
         st.error(
-            "Login is not configured. Add SUPABASE_URL and "
-            "SUPABASE_ANON_KEY to Streamlit Cloud Secrets."
+            "Firebase login is not configured. Add FIREBASE_API_KEY "
+            "to Streamlit Cloud Secrets."
         )
         st.stop()
 
@@ -1005,13 +1067,9 @@ def show_auth_page():
         st.session_state.auth_mode = "login"
 
     # Two-panel authentication layout: brand panel on the left, form on the right.
-    # Keep the branding panel compact; give the login form more room.
     brand_col, form_col = st.columns([0.85, 1.55], gap="large")
 
     with brand_col:
-        # Reuse the exact logo asset displayed in the Home page navigation.
-        # Embed it as a data URI so it renders reliably inside the branded panel.
-        import base64
         logo_path = os.path.join(BASE_DIR, "pcos_insight_logo.png")
         logo_html = ""
         if os.path.exists(logo_path):
@@ -1043,7 +1101,8 @@ def show_auth_page():
     with form_col:
         with st.container(border=False):
             st.markdown(
-                "<div class='auth-login-lock'>🔒</div><h2 class='auth-form-title'>Welcome back</h2>",
+                "<div class='auth-login-lock'>🔒</div>"
+                "<h2 class='auth-form-title'>Welcome back</h2>",
                 unsafe_allow_html=True
             )
             st.markdown(
@@ -1054,7 +1113,8 @@ def show_auth_page():
             if st.session_state.auth_mode == "login":
                 with st.form("pcos_login_form"):
                     email = st.text_input(
-                        "Email", placeholder="Enter your email address", key="login_email"
+                        "Email", placeholder="Enter your email address",
+                        key="login_email"
                     )
                     password = st.text_input(
                         "Password", type="password",
@@ -1069,39 +1129,46 @@ def show_auth_page():
                         st.warning("Please enter both your email and password.")
                     else:
                         try:
-                            response = supabase.auth.sign_in_with_password({
-                                "email": email.strip(), "password": password
-                            })
-                            if response.user:
-                                st.session_state.authenticated = True
-                                st.session_state.user_email = email.strip()
-                                st.rerun()
-                            else:
-                                st.error("Login failed. Please check your details.")
+                            result = firebase_sign_in(email.strip(), password)
+                            st.session_state.authenticated = True
+                            st.session_state.user_email = result.get(
+                                "email", email.strip()
+                            )
+                            st.session_state.firebase_id_token = result.get("idToken")
+                            st.session_state.firebase_refresh_token = result.get(
+                                "refreshToken"
+                            )
+                            st.rerun()
                         except Exception as exc:
-                            # TEMPORARY LOGIN DEBUGGING:
-                            # Show the real Supabase error so the cause can be identified.
-                            # Remove this detailed display after fixing the issue.
-                            error_type = type(exc).__name__
-                            error_message = str(exc)
+                            error_text = str(exc)
+                            if "EMAIL_NOT_FOUND" in error_text or "INVALID_PASSWORD" in error_text or "INVALID_LOGIN_CREDENTIALS" in error_text:
+                                st.error("Invalid email or password. Please try again.")
+                            elif "USER_DISABLED" in error_text:
+                                st.error("This account has been disabled.")
+                            elif "TOO_MANY_ATTEMPTS_TRY_LATER" in error_text:
+                                st.error("Too many attempts. Please try again later.")
+                            else:
+                                st.error(f"Login failed: {error_text}")
 
-                            print(
-                                f"SUPABASE LOGIN ERROR: {error_type}: {error_message}"
-                            )
-
-                            st.error(
-                                f"Login error ({error_type}): {error_message}"
-                            )
+                if st.button(
+                    "Forgot password?", use_container_width=True,
+                    key="firebase_forgot_password"
+                ):
+                    st.session_state.auth_mode = "reset"
+                    st.rerun()
 
                 st.caption("New to PCOS Insight?")
-                if st.button("Create Account", use_container_width=True, key="go_to_signup"):
+                if st.button(
+                    "Create Account", use_container_width=True, key="go_to_signup"
+                ):
                     st.session_state.auth_mode = "signup"
                     st.rerun()
 
-            else:
+            elif st.session_state.auth_mode == "signup":
                 with st.form("pcos_signup_form"):
                     new_email = st.text_input(
-                        "Email", placeholder="Enter your email address", key="signup_email"
+                        "Email", placeholder="Enter your email address",
+                        key="signup_email"
                     )
                     new_password = st.text_input(
                         "Create password", type="password",
@@ -1124,28 +1191,65 @@ def show_auth_page():
                         st.error("Please choose a password with at least 8 characters.")
                     else:
                         try:
-                            response = supabase.auth.sign_up({
-                                "email": new_email.strip(), "password": new_password
-                            })
-                            if response.session:
-                                st.session_state.authenticated = True
-                                st.session_state.user_email = new_email.strip()
-                                st.success("Account created successfully.")
-                                st.rerun()
-                            else:
-                                st.success(
-                                    "Account created. Please check your email, "
-                                    "verify your account, and then log in."
-                                )
-                                st.session_state.auth_mode = "login"
-                        except Exception:
-                            st.error(
-                                "We couldn't create this account. The email may "
-                                "already be registered, or the details may be invalid."
+                            result = firebase_sign_up(
+                                new_email.strip(), new_password
                             )
+                            st.session_state.authenticated = True
+                            st.session_state.user_email = result.get(
+                                "email", new_email.strip()
+                            )
+                            st.session_state.firebase_id_token = result.get("idToken")
+                            st.session_state.firebase_refresh_token = result.get(
+                                "refreshToken"
+                            )
+                            st.success("Account created successfully.")
+                            st.rerun()
+                        except Exception as exc:
+                            error_text = str(exc)
+                            if "EMAIL_EXISTS" in error_text:
+                                st.error("This email is already registered. Please log in.")
+                            elif "WEAK_PASSWORD" in error_text:
+                                st.error("Please choose a stronger password.")
+                            elif "INVALID_EMAIL" in error_text:
+                                st.error("Please enter a valid email address.")
+                            else:
+                                st.error(f"Account creation failed: {error_text}")
 
                 st.caption("Already have an account?")
-                if st.button("← Back to Login", use_container_width=True, key="back_to_login"):
+                if st.button(
+                    "← Back to Login", use_container_width=True, key="back_to_login"
+                ):
+                    st.session_state.auth_mode = "login"
+                    st.rerun()
+
+            else:  # Password reset
+                st.markdown("### Reset your password")
+                with st.form("pcos_password_reset_form"):
+                    reset_email = st.text_input(
+                        "Email", placeholder="Enter your registered email",
+                        key="reset_email"
+                    )
+                    reset_clicked = st.form_submit_button(
+                        "Send password reset email", use_container_width=True
+                    )
+
+                if reset_clicked:
+                    if not reset_email.strip():
+                        st.warning("Please enter your email address.")
+                    else:
+                        try:
+                            firebase_send_password_reset(reset_email.strip())
+                            st.success(
+                                "If an account exists for this email, "
+                                "a password reset message has been sent."
+                            )
+                        except Exception as exc:
+                            st.error(f"Could not send reset email: {exc}")
+
+                if st.button(
+                    "← Back to Login", use_container_width=True,
+                    key="reset_back_to_login"
+                ):
                     st.session_state.auth_mode = "login"
                     st.rerun()
 
@@ -1210,14 +1314,12 @@ def set_page(page_name):
 
 
 def logout_user():
-    try:
-        auth_client = get_supabase_client()
-        if auth_client is not None:
-            auth_client.auth.sign_out()
-    except Exception:
-        pass
+    # Firebase REST authentication is stateless on the server. Clearing the
+    # Streamlit session tokens signs the user out of this app session.
     st.session_state.authenticated = False
     st.session_state.pop("user_email", None)
+    st.session_state.pop("firebase_id_token", None)
+    st.session_state.pop("firebase_refresh_token", None)
     st.session_state.pop("clinical_result", None)
     st.session_state.pop("ultrasound_result", None)
     st.session_state.auth_mode = "login"
@@ -1417,7 +1519,7 @@ elif page == "About Us":
     - TensorFlow / Keras for ultrasound image classification
     - SHAP for clinical model explainability
     - Groq API for educational AI advisories
-    - Supabase for user authentication
+    - Firebase Authentication for user accounts
     """)
     st.info(
         "The clinical and ultrasound models perform separate tasks. "
